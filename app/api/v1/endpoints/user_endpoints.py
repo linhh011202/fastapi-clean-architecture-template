@@ -1,0 +1,30 @@
+from dependency_injector.wiring import Provide, inject
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
+
+from app.core.container import Container
+from app.dto.base_response import BaseResponse
+from app.dto.user.request.get_user_request import GetUserRequest
+from app.dto.user.response.get_user_response import GetUserResponse
+from app.service.user_service import UserService
+
+router = APIRouter(prefix="/user", tags=["user"])
+
+
+@router.post("/get-by-username", response_model=BaseResponse[GetUserResponse])
+@inject
+def get_user_by_username(
+    request: GetUserRequest,
+    user_service: UserService = Depends(Provide[Container.user_service]),
+) -> BaseResponse[GetUserResponse] | JSONResponse:
+    user, err = user_service.get_user_by_username(request.username)
+    if err:
+        return JSONResponse(
+            status_code=err.http_status,
+            content=BaseResponse.error_response(code=err.code, message=err.message).model_dump()
+        )
+    
+    user_data = GetUserResponse.model_validate(user)
+    return BaseResponse.success_response(data=user_data, message="User retrieved successfully")
+
+
