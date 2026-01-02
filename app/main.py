@@ -1,3 +1,5 @@
+import logging
+import sys
 from fastapi import FastAPI
 
 from app.api.v1.routes import routers as v1_routers
@@ -5,10 +7,23 @@ from app.core.config import configs
 from app.core.container import Container
 from app.util.class_object import singleton
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler(sys.stdout),
+        logging.FileHandler("app.log")
+    ]
+)
+logger = logging.getLogger(__name__)
+
 
 @singleton
 class AppCreator:
     def __init__(self):
+        logger.info("Initializing FastAPI application...")
+        
         # set app default
         self.app = FastAPI(
             title=configs.PROJECT_NAME,
@@ -17,9 +32,11 @@ class AppCreator:
         )
 
         # set db and container
+        logger.info("Setting up database and dependency injection container...")
         self.container = Container()
         self.container.wire(modules=[__name__])
         self.db = self.container.db()
+        logger.info("Database and container initialized successfully")
 
 
         # set routes
@@ -28,6 +45,7 @@ class AppCreator:
             return "service is working"
 
         self.app.include_router(v1_routers, prefix=configs.API_V1_STR)
+        logger.info(f"Routes registered. API available at {configs.API_V1_STR}")
 
 
 app_creator = AppCreator()
