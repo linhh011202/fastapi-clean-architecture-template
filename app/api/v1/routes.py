@@ -7,3 +7,10 @@ router_list = [user_router]
 
 for router in router_list:
     routers.include_router(router)
+
+
+
+
+
+
+

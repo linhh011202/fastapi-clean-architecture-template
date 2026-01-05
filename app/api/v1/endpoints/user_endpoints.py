@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from app.core.container import Container
 from app.dto.base_response import BaseResponse
 from app.dto.user.request.get_user_request import GetUserRequest
+from app.dto.user.request.register_request import RegisterRequest
 from app.dto.user.response.get_user_response import GetUserResponse
 from app.service.user_service import UserService
 
@@ -21,10 +22,32 @@ def get_user_by_username(
     if err:
         return JSONResponse(
             status_code=err.http_status,
-            content=BaseResponse.error_response(code=err.code, message=err.message).model_dump()
+            content=BaseResponse.error_response(
+                code=err.code, message=err.message
+            ).model_dump(),
         )
-    
+
     user_data = GetUserResponse.model_validate(user)
-    return BaseResponse.success_response(data=user_data, message="User retrieved successfully")
+    return BaseResponse.success_response(
+        data=user_data, message="User retrieved successfully"
+    )
 
 
+@router.post("/register", response_model=BaseResponse[GetUserResponse])
+@inject
+def register_user(
+    request: RegisterRequest,
+    user_service: UserService = Depends(Provide[Container.user_service]),
+) -> BaseResponse[GetUserResponse] | JSONResponse:
+    user, err = user_service.register_user(request.username, request.password)
+    if err:
+        return JSONResponse(
+            status_code=err.http_status,
+            content=BaseResponse.error_response(
+                code=err.code, message=err.message
+            ).model_dump(),
+        )
+    return BaseResponse.success_response(
+        data=GetUserResponse.model_validate(user),
+        message="User registered successfully",
+    )
