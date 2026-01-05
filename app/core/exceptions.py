@@ -9,3 +9,5 @@ ErrUserNotFound = Error(4040002, "user not found")
 
 ErrInternalError = Error(5000000, "internal error")
 ErrDatabaseError = Error(5000001, "database error")
+ErrUserAlreadyExists = Error(4090001, "user already exists")
+ErrInvalidCredentials = Error(4010001, "invalid credentials")

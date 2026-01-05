@@ -6,3 +6,7 @@ class BaseModel(SQLModel):
     id: int = Field(primary_key=True)
     created_at: datetime = Field(sa_column=Column(DateTime(timezone=True), default=func.now()))
     updated_at: datetime = Field(sa_column=Column(DateTime(timezone=True), default=func.now(), onupdate=func.now()))
+
+
+
+#nên kế thùa class này, có 3 fields as above 

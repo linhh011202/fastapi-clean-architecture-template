@@ -7,3 +7,7 @@ class UserModel(BaseModel, table=True):
 
     username: str = Field(index=True, nullable=False, unique=True)
     password_hash: str = Field(nullable=False)
+
+
+
+# đây là cái cái liên kết giữa cái model với database 
