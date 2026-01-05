@@ -8,6 +8,8 @@ from app.dto.user.request.get_user_request import GetUserRequest
 from app.dto.user.request.register_request import RegisterRequest
 from app.dto.user.response.get_user_response import GetUserResponse
 from app.service.user_service import UserService
+from app.dto.user.request.login_request import LoginRequest  # thêm import
+
 
 router = APIRouter(prefix="/user", tags=["user"])
 
@@ -50,4 +52,24 @@ def register_user(
     return BaseResponse.success_response(
         data=GetUserResponse.model_validate(user),
         message="User registered successfully",
+    )
+
+
+@router.post("/login", response_model=BaseResponse[GetUserResponse])
+@inject
+def login(
+    request: LoginRequest,
+    user_service: UserService = Depends(Provide[Container.user_service]),
+) -> BaseResponse[GetUserResponse] | JSONResponse:
+    user, err = user_service.login(request.username, request.password)
+    if err:
+        return JSONResponse(
+            status_code=err.http_status,
+            content=BaseResponse.error_response(
+                code=err.code, message=err.message
+            ).model_dump(),
+        )
+    return BaseResponse.success_response(
+        data=GetUserResponse.model_validate(user),
+        message="Login successful",
     )
